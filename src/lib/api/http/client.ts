@@ -15,6 +15,10 @@ import { ApiErrorBody } from "@/types/api/errors";
 
 const DEFAULT_TIMEOUT_MS = 60_000;
 const BAD_GATEWAY_STATUS = 502;
+const RETRY_BUDGET_MS = 60_000;
+const MAX_ATTEMPT_TIMEOUT_MS = 15_000;
+const INITIAL_RETRY_DELAY_MS = 1_000;
+const MAX_RETRY_DELAY_MS = 8_000;
 
 function joinUrl(baseUrl: string, path: string): string {
   const normalizedBase = baseUrl.replace(/\/+$/, "");
@@ -92,6 +96,7 @@ async function fetchWithTimeout({
     throw new ApiError(
       BAD_GATEWAY_STATUS,
       isTimeoutError(error) ? TIMEOUT_ERROR_MESSAGE : NETWORK_ERROR_MESSAGE,
+      true,
     );
   }
 }
@@ -127,17 +132,44 @@ export async function request<T>({
   headers,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 }: RequestOptions): Promise<ApiResult<T>> {
-  const response = await fetchWithTimeout({
-    baseUrl,
-    path,
-    method,
-    headers: buildJsonHeaders(body, headers),
-    body: body === undefined ? undefined : JSON.stringify(body),
-    timeoutMs,
-    redirect: "manual",
-  });
+  const canRetry = method === "GET" && baseUrl !== "";
+  const deadline = performance.now() + (canRetry ? RETRY_BUDGET_MS : timeoutMs);
+  const requestBody = body === undefined ? undefined : JSON.stringify(body);
+  let retryDelayMs = INITIAL_RETRY_DELAY_MS;
 
-  return toApiResult<T>(response);
+  while (true) {
+    const remainingMs = deadline - performance.now();
+    const attemptTimeoutMs = canRetry
+      ? Math.min(timeoutMs, MAX_ATTEMPT_TIMEOUT_MS, remainingMs)
+      : timeoutMs;
+
+    try {
+      const response = await fetchWithTimeout({
+        baseUrl,
+        path,
+        method,
+        headers: buildJsonHeaders(body, headers),
+        body: requestBody,
+        timeoutMs: attemptTimeoutMs,
+        redirect: "manual",
+      });
+
+      return await toApiResult<T>(response);
+    } catch (error) {
+      if (
+        !canRetry ||
+        !(error instanceof ApiError) ||
+        !error.retryable ||
+        deadline - performance.now() <= 0
+      ) {
+        throw error;
+      }
+
+      const delayMs = Math.min(retryDelayMs, deadline - performance.now());
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      retryDelayMs = Math.min(retryDelayMs * 2, MAX_RETRY_DELAY_MS);
+    }
+  }
 }
 
 /**

@@ -45,7 +45,7 @@ const initialDemographics: DemographicsData = {
 export default function TestPage() {
   const router = useRouter();
   const topRef = useRef<HTMLDivElement>(null);
-  const { survey, isLoading, error } = useActiveSurvey();
+  const { survey, isLoading, error, retry } = useActiveSurvey();
   const { isSubmitting, error: submitError, submit } = useSubmitEvaluation();
   const [currentDimensionIndex, setCurrentDimensionIndex] = useState(-1);
   const [demographics, setDemographics] =
@@ -80,8 +80,12 @@ export default function TestPage() {
     return (
       <div className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-md rounded-3xl border border-border bg-surface/80 p-8 text-center shadow-card backdrop-blur-md">
-          <p className="font-medium text-primary-900">Cargando encuesta...</p>
-          <p className="font-medium text-xs text-primary-900/50">Puede tardar hasta 60 segundos</p>
+          <p className="font-medium text-primary-900">
+            Conectando con el servicio...
+          </p>
+          <p className="font-medium text-xs text-primary-900/50">
+            Puede tardar hasta 60 segundos
+          </p>
         </div>
       </div>
     );
@@ -99,7 +103,7 @@ export default function TestPage() {
           </p>
           <Button
             color="default"
-            onClick={() => window.location.reload()}
+            onClick={retry}
             className="mt-5"
           >
             Intentar de nuevo
@@ -309,7 +313,12 @@ export default function TestPage() {
               );
             }
             setDemographics(next);
-            setInvalidDemographicsField(null);
+            setInvalidDemographicsField(
+              next.vulnerableGroups.includes("Ninguna de las anteriores") &&
+                next.vulnerableGroups.length > 1
+                ? "vulnerableGroups"
+                : null,
+            );
           }}
           ageRanges={ageRanges}
           sexualOrientations={sexualOrientations}

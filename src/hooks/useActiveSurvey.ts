@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getActiveSurvey } from "@/lib/api/evaluations";
 import type { SurveyResponse } from "@/lib/api/evaluations";
@@ -11,7 +11,12 @@ interface ActiveSurveyState {
   error: string | null;
 }
 
-export function useActiveSurvey(): ActiveSurveyState {
+interface ActiveSurveyResult extends ActiveSurveyState {
+  retry: () => void;
+}
+
+export function useActiveSurvey(): ActiveSurveyResult {
+  const mounted = useRef(false);
   const [state, setState] = useState<ActiveSurveyState>({
     survey: null,
     isLoading: true,
@@ -19,31 +24,40 @@ export function useActiveSurvey(): ActiveSurveyState {
   });
 
   useEffect(() => {
-    let active = true;
-
-    getActiveSurvey()
-      .then((survey) => {
-        if (active) {
-          setState({ survey, isLoading: false, error: null });
-        }
-      })
-      .catch((error: unknown) => {
-        if (active) {
-          setState({
-            survey: null,
-            isLoading: false,
-            error:
-              error instanceof Error
-                ? error.message
-                : "No fue posible cargar la encuesta.",
-          });
-        }
-      });
-
+    mounted.current = true;
     return () => {
-      active = false;
+      mounted.current = false;
     };
   }, []);
 
-  return state;
+  const loadSurvey = useCallback(async () => {
+    try {
+      const survey = await getActiveSurvey();
+      if (mounted.current) {
+        setState({ survey, isLoading: false, error: null });
+      }
+    } catch (error: unknown) {
+      if (mounted.current) {
+        setState({
+          survey: null,
+          isLoading: false,
+          error:
+            error instanceof Error
+              ? error.message
+              : "No fue posible cargar la encuesta.",
+        });
+      }
+    }
+  }, []);
+
+  const retry = useCallback(() => {
+    setState((current) => ({ ...current, isLoading: true, error: null }));
+    void loadSurvey();
+  }, [loadSurvey]);
+
+  useEffect(() => {
+    void Promise.resolve().then(loadSurvey);
+  }, [loadSurvey]);
+
+  return { ...state, retry };
 }

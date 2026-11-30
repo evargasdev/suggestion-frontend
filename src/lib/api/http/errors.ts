@@ -10,11 +10,13 @@ const DEFAULT_ERROR_MESSAGE = "Error desconocido";
 
 export class ApiError extends Error {
   status: number;
+  retryable: boolean;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, retryable = false) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.retryable = retryable;
   }
 }
 
@@ -45,5 +47,9 @@ export function parseApiError(
   const status = resolveStatus(httpStatus, body);
   const rawMessage = body?.message;
   const message = Array.isArray(rawMessage) ? rawMessage[0] : rawMessage;
-  return new ApiError(status, message ?? DEFAULT_ERROR_MESSAGE);
+  return new ApiError(
+    status,
+    message ?? DEFAULT_ERROR_MESSAGE,
+    status === 502 || status === 503 || status === 504,
+  );
 }

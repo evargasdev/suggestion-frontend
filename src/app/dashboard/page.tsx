@@ -17,9 +17,16 @@ function DashboardError({ message }: { message: string }) {
         No se pudieron cargar los resultados agregados.
       </h1>
       <p className="mx-auto mt-3 max-w-lg text-muted">{message}</p>
-      <Button color="default" size="xl" className="mt-6" href="/">
-        Volver al inicio
-      </Button>
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <form action="/dashboard" method="get">
+          <Button color="default" size="xl" type="submit">
+            Intentar de nuevo
+          </Button>
+        </form>
+        <Button color="light" size="xl" href="/">
+          Volver al inicio
+        </Button>
+      </div>
     </section>
   );
 }
@@ -28,8 +35,12 @@ function DashboardLoading() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-md rounded-3xl border border-border bg-surface/80 p-8 text-center shadow-card backdrop-blur-md">
-          <p className="font-medium text-primary-900">Cargando resultados...</p>
-          <p className="font-medium text-xs text-primary-900/50">Puede tardar hasta 60 segundos</p>
+          <p className="font-medium text-primary-900">
+            Conectando con el servicio...
+          </p>
+          <p className="font-medium text-xs text-primary-900/50">
+            Puede tardar hasta 60 segundos
+          </p>
         </div>
       </div>
   );
