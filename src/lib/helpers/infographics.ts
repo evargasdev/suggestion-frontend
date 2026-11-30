@@ -7,24 +7,34 @@ export function getInfographicUrl(
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
-  const classificationSlug = normalizedClassification?.includes("pesimas")
-    ? "pesimas"
-    : normalizedClassification?.includes("intermedias")
-      ? "intermedias"
-      : normalizedClassification?.includes("buenas")
-        ? "buenas"
+  const classificationSlug = normalizedClassification?.includes(
+    "desfavorables",
+  )
+    ? "desfavorable"
+    : normalizedClassification?.includes("parcialmente")
+      ? "parcial"
+      : normalizedClassification?.includes("favorables")
+        ? "favorable"
         : null;
 
   if (!classificationSlug) {
     return null;
   }
 
-  const dimensionSlug = dimensionLabel
+  const normalizedDimension = dimensionLabel
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+    .toLowerCase();
+  const dimensionSlugs: Record<string, string> = {
+    laboral: "laboral",
+    discriminacion: "discriminacion",
+    violencias: "violencias",
+    "cuidados y corresponsabilidad": "cuidados",
+    "salud fisica y mental": "salud",
+  };
+  const dimensionSlug = dimensionSlugs[normalizedDimension];
 
-  return `/infografias/${dimensionSlug}-${classificationSlug}.pdf`;
+  return dimensionSlug
+    ? `/infografias/${dimensionSlug}_${classificationSlug}.pdf`
+    : null;
 }

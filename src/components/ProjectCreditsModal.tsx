@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 
 interface ProjectCreditsModalProps {
@@ -70,6 +71,15 @@ export default function ProjectCreditsModal({
                   aimarin@uqroo.edu.mx
                 </a>
               </div>
+            </div>
+            <div className="flex justify-center">
+              <Image
+                alt="Observatorio de Estudios de Género"
+                className="h-auto w-full max-w-sm object-contain"
+                height={533}
+                src="/images/observatorio-estudios-genero.png"
+                width={1600}
+              />
             </div>
           </div>
 

@@ -127,13 +127,23 @@ export default function ResultsTabs({ results }: ResultsTabsProps) {
                     </span>
                   </p>
                   {infographicUrl ? (
-                    <a
-                      download
-                      href={infographicUrl}
-                      className="inline-flex w-fit items-center justify-center rounded-lg bg-primary-700 px-5 py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-primary-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
-                    >
-                      Descargar infografía PDF
-                    </a>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <a
+                        download
+                        href={infographicUrl}
+                        className="inline-flex w-full items-center justify-center rounded-lg bg-primary-700 px-5 py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-primary-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] sm:w-auto"
+                      >
+                        Descargar infografía
+                      </a>
+                      <a
+                        href={infographicUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex w-full items-center justify-center rounded-lg border border-primary-300 bg-surface px-5 py-2.5 text-center text-sm font-medium text-primary-800 transition-colors hover:bg-primary-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] sm:w-auto"
+                      >
+                        Abrir infografía
+                      </a>
+                    </div>
                   ) : (
                     <Button color="default" disabled>
                       PDF próximamente
@@ -143,7 +153,7 @@ export default function ResultsTabs({ results }: ResultsTabsProps) {
 
                 <div
                   aria-label={`Infografía PDF de ${result.dimensionLabel}`}
-                  className={`mt-4 overflow-hidden rounded-xl border-2 ${classificationStyle.border}`}
+                  className={`mt-4 hidden overflow-hidden rounded-xl border-2 sm:block ${classificationStyle.border}`}
                 >
                   {infographicUrl ? (
                     <iframe

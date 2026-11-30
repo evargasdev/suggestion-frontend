@@ -3,11 +3,11 @@ import React from "react";
 
 export interface DemographicsData {
   ageRange: string;
-  genderIdentity: string;
+  sexualOrientation: string;
   vulnerableGroups: string[];
   origin: string;
   foreignCountry: string;
-  hasCareResponsibilities: boolean;
+  hasCareResponsibilities: boolean | null;
   careResponsibilitiesDetails: string[];
   activityType: string;
   sector: string;
@@ -16,9 +16,10 @@ export interface DemographicsData {
 
 export type DemographicsField =
   | "ageRange"
-  | "genderIdentity"
+  | "sexualOrientation"
   | "origin"
   | "foreignCountry"
+  | "hasCareResponsibilities"
   | "careResponsibilitiesDetails"
   | "activityType"
   | "sector"
@@ -28,13 +29,16 @@ export function getMissingDemographicsField(
   demographics: DemographicsData,
 ): DemographicsField | null {
   if (!demographics.ageRange) return "ageRange";
-  if (!demographics.genderIdentity) return "genderIdentity";
+  if (!demographics.sexualOrientation) return "sexualOrientation";
   if (!demographics.origin) return "origin";
   if (
     demographics.origin === "Extranjera" &&
     !demographics.foreignCountry.trim()
   ) {
     return "foreignCountry";
+  }
+  if (demographics.hasCareResponsibilities === null) {
+    return "hasCareResponsibilities";
   }
   if (
     demographics.hasCareResponsibilities &&
@@ -53,7 +57,7 @@ interface DemographicsSectionProps {
   invalidField: DemographicsField | null;
   onChangeDemographics: React.Dispatch<React.SetStateAction<DemographicsData>>;
   ageRanges: string[];
-  genderIdentities: string[];
+  sexualOrientations: string[];
   vulnerableGroupOptions: string[];
   mexicanStates: string[];
   careResponsibilityOptions: string[];
@@ -67,7 +71,7 @@ export function DemographicsSection({
   invalidField,
   onChangeDemographics,
   ageRanges,
-  genderIdentities,
+  sexualOrientations,
   vulnerableGroupOptions,
   mexicanStates,
   careResponsibilityOptions,
@@ -174,42 +178,42 @@ export function DemographicsSection({
 
         <fieldset>
           <legend className="text-sm font-medium text-secondary-800">
-            Te identificas como
+            ¿Cuál es tu orientación sexual?
           </legend>
           <div className="mt-2 space-y-2">
-            {genderIdentities.map((identity) => (
+            {sexualOrientations.map((orientation) => (
               <label
-                key={identity}
+                key={orientation}
                 className="flex items-center gap-2 text-sm text-secondary-700"
               >
                 <Radio
                     id={
-                      identity === genderIdentities[0]
-                        ? "demographics-genderIdentity"
+                      orientation === sexualOrientations[0]
+                        ? "demographics-sexualOrientation"
                         : undefined
                     }
-                    name="genderIdentity"
-                    value={identity}
-                    checked={demographics.genderIdentity === identity}
+                    name="sexualOrientation"
+                    value={orientation}
+                    checked={demographics.sexualOrientation === orientation}
                     aria-describedby={
-                      invalidField === "genderIdentity"
-                        ? "demographics-genderIdentity-error"
+                      invalidField === "sexualOrientation"
+                        ? "demographics-sexualOrientation-error"
                         : undefined
                     }
-                    aria-invalid={invalidField === "genderIdentity"}
+                    aria-invalid={invalidField === "sexualOrientation"}
                     onChange={() =>
                     onChangeDemographics((current) => ({
                       ...current,
-                      genderIdentity: identity,
+                        sexualOrientation: orientation,
                     }))
                   }
                   className="border-border-2"
                 />
-                {identity}
+                {orientation}
               </label>
             ))}
           </div>
-          {fieldError("genderIdentity", "Selecciona una opción.")}
+          {fieldError("sexualOrientation", "Selecciona una opción.")}
         </fieldset>
 
         <fieldset>
@@ -234,7 +238,7 @@ export function DemographicsSection({
         </fieldset>
 
         <label className="block text-sm font-medium text-secondary-800">
-          Estado de Origen
+          Lugar de origen
           <Select
             id="demographics-origin"
             value={demographics.origin}
@@ -261,7 +265,7 @@ export function DemographicsSection({
             ))}
             <option value="Extranjera">Extranjera</option>
           </Select>
-          {fieldError("origin", "Selecciona tu estado de origen.")}
+          {fieldError("origin", "Selecciona tu lugar de origen.")}
         </label>
 
         {demographics.origin === "Extranjera" && (
@@ -308,6 +312,12 @@ export function DemographicsSection({
                   }
                   name="hasCareResponsibilities"
                   checked={demographics.hasCareResponsibilities === hasCare}
+                  aria-describedby={
+                    invalidField === "hasCareResponsibilities"
+                      ? "demographics-hasCareResponsibilities-error"
+                      : undefined
+                  }
+                  aria-invalid={invalidField === "hasCareResponsibilities"}
                   onChange={() =>
                     onChangeDemographics((current) => ({
                       ...current,
@@ -323,6 +333,10 @@ export function DemographicsSection({
               </label>
             ))}
           </div>
+          {fieldError(
+            "hasCareResponsibilities",
+            "Indica si tienes personas a tu cuidado.",
+          )}
 
           {demographics.hasCareResponsibilities && (
             <div className="mt-3 space-y-2">

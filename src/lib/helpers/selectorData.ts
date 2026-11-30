@@ -11,11 +11,14 @@ export const ageRanges = [
   "Mayor a 65 años",
 ];
 
-export const genderIdentities = [
-  "Mujer heterosexual",
-  "Mujer lesbiana",
-  "Mujer bisexual",
-  "Mujer trans",
+export const sexualOrientations = [
+  "Heterosexual",
+  "Lesbiana",
+  "Bisexual",
+  "Pansexual",
+  "Asexual",
+  "Otra",
+  "Prefiero no responder",
 ];
 
 export const vulnerableGroupOptions = [

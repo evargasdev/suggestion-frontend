@@ -35,7 +35,7 @@ export interface EvaluationAnswerInput {
 
 export interface EvaluationDemographicsInput {
   ageRange: string;
-  genderIdentity: string;
+  sexualOrientation: string;
   vulnerableGroups: string[];
   origin: string;
   hasCareResponsibilities: boolean;

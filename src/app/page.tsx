@@ -63,10 +63,9 @@ export default function Home() {
                 </span>
               ))}
             </div>
-            
 
             <p className="text-center text-sm leading-relaxed text-muted">
-              Esperamos que los resultados y las recomendaciones te sean útiles. 
+              Esperamos que los resultados y las recomendaciones te sean útiles.
               Tus respuestas son estrictamente confidenciales y se analizan de
               forma estadística agregada. Al finalizar, obtendrás el diagnóstico
               por dimensión junto con{" "}
@@ -75,6 +74,15 @@ export default function Home() {
               </span>
               .
             </p>
+            <div className="text-center">
+              <Button as='a'
+                className="inline-flex rounded-lg border border-primary-200 bg-primary-50 px-4 py-2 text-sm font-semibold text-primary-800 transition-colors hover:bg-primary-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                href="/infografias/Directorio_general.pdf"
+                download
+              >
+                Descargar directorio general de apoyo
+              </Button>
+            </div>
           </div>
 
           {/* Filtro / Declaración de participación (Criterio: asegurar que contesten mujeres) */}

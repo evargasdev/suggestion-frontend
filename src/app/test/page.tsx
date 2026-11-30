@@ -20,20 +20,22 @@ import {
   activityTypes,
   ageRanges,
   careResponsibilityOptions,
-  genderIdentities,
   mexicanStates,
   positions,
   sectors,
+  sexualOrientations,
   vulnerableGroupOptions,
 } from "@/lib/helpers/selectorData";
 
+const CARE_DIMENSION_LABEL = "Cuidados y corresponsabilidad";
+
 const initialDemographics: DemographicsData = {
   ageRange: "",
-  genderIdentity: "",
+  sexualOrientation: "",
   vulnerableGroups: [],
   origin: "",
   foreignCountry: "",
-  hasCareResponsibilities: false,
+  hasCareResponsibilities: null,
   careResponsibilitiesDetails: [],
   activityType: "",
   sector: "",
@@ -120,11 +122,17 @@ export default function TestPage() {
     );
   }
 
+  const visibleDimensions =
+    demographics.hasCareResponsibilities === false
+      ? survey.dimensions.filter(
+          (dimension) => dimension.label !== CARE_DIMENSION_LABEL,
+        )
+      : survey.dimensions;
   const currentDimension =
     currentDimensionIndex >= 0
-      ? survey.dimensions[currentDimensionIndex]
+      ? visibleDimensions[currentDimensionIndex]
       : null;
-  const totalSteps = survey.dimensions.length + 1;
+  const totalSteps = visibleDimensions.length + 1;
   const progressPercentage = Math.round(
     ((currentDimensionIndex + 2) / totalSteps) * 100,
   );
@@ -184,13 +192,19 @@ export default function TestPage() {
   };
 
   const handleSubmit = async () => {
-    const unanswered = survey.dimensions.flatMap((dimension) =>
+    if (demographics.hasCareResponsibilities === null) {
+      setCurrentDimensionIndex(-1);
+      setInvalidDemographicsField("hasCareResponsibilities");
+      return;
+    }
+
+    const unanswered = visibleDimensions.flatMap((dimension) =>
       missingRequired(dimension.questions),
     );
 
     if (unanswered.length > 0) {
       const unansweredQuestion = unanswered[0];
-      const dimensionIndex = survey.dimensions.findIndex((dimension) =>
+      const dimensionIndex = visibleDimensions.findIndex((dimension) =>
         dimension.questions.some(
           (question) => question.id === unansweredQuestion.id,
         ),
@@ -203,9 +217,14 @@ export default function TestPage() {
 
     setInvalidQuestionId(null);
     setInvalidDemographicsField(null);
+    const visibleQuestionIds = new Set(
+      visibleDimensions.flatMap((dimension) =>
+        dimension.questions.map((question) => question.id),
+      ),
+    );
     const submittedDemographics: EvaluationDemographicsInput = {
       ageRange: demographics.ageRange,
-      genderIdentity: demographics.genderIdentity,
+      sexualOrientation: demographics.sexualOrientation,
       vulnerableGroups: demographics.vulnerableGroups,
       origin:
         demographics.origin === "Extranjera"
@@ -220,10 +239,9 @@ export default function TestPage() {
 
     const evaluationId = await submit({
       demographics: submittedDemographics,
-      answers: Object.entries(answers).map(([questionId, answerId]) => ({
-        questionId,
-        answerId,
-      })),
+      answers: Object.entries(answers)
+        .filter(([questionId]) => visibleQuestionIds.has(questionId))
+        .map(([questionId, answerId]) => ({ questionId, answerId })),
     });
 
     if (evaluationId) {
@@ -243,7 +261,7 @@ export default function TestPage() {
           <div className="flex items-center justify-between text-xs font-semibold text-secondary-700">
             <span className="truncate">
               {currentDimension
-                ? `Dimensión ${currentDimensionIndex + 1} de ${survey.dimensions.length}`
+                ? `Dimensión ${currentDimensionIndex + 1} de ${visibleDimensions.length}`
                 : "Datos generales"}
             </span>
             <span className="ml-2 rounded-full bg-primary-100 px-2.5 py-0.5 text-primary-900">
@@ -266,11 +284,35 @@ export default function TestPage() {
           demographics={demographics}
           invalidField={invalidDemographicsField}
           onChangeDemographics={(update) => {
-            setDemographics(update);
+            const next =
+              typeof update === "function" ? update(demographics) : update;
+            if (
+              demographics.hasCareResponsibilities &&
+              !next.hasCareResponsibilities
+            ) {
+              const careQuestionIds = new Set(
+                survey.dimensions
+                  .filter(
+                    (dimension) =>
+                      dimension.label === CARE_DIMENSION_LABEL,
+                  )
+                  .flatMap((dimension) =>
+                    dimension.questions.map((question) => question.id),
+                  ),
+              );
+              setAnswers((current) =>
+                Object.fromEntries(
+                  Object.entries(current).filter(
+                    ([questionId]) => !careQuestionIds.has(questionId),
+                  ),
+                ),
+              );
+            }
+            setDemographics(next);
             setInvalidDemographicsField(null);
           }}
           ageRanges={ageRanges}
-          genderIdentities={genderIdentities}
+          sexualOrientations={sexualOrientations}
           vulnerableGroupOptions={vulnerableGroupOptions}
           mexicanStates={mexicanStates}
           careResponsibilityOptions={careResponsibilityOptions}
@@ -300,7 +342,7 @@ export default function TestPage() {
             Anterior
           </Button>
 
-          {currentDimensionIndex < survey.dimensions.length - 1 ? (
+          {currentDimensionIndex < visibleDimensions.length - 1 ? (
             <Button
               onClick={handleNext}
               disabled={isSubmitting}

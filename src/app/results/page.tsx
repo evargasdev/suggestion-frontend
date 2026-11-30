@@ -10,6 +10,7 @@ import { request } from "@/lib/api/http/client";
 import { getApiBaseUrl } from "@/lib/api/config";
 import InstitutionalFooter from "@/components/InstitutionalFooter";
 import { getInfographicUrl } from "@/lib/helpers/infographics";
+import { Button } from "flowbite-react";
 
 interface EvaluationResultsResponse {
   evaluationId: string;
@@ -140,6 +141,13 @@ async function ResultsContent({
           Consulta la clasificación y la infografía de cada dimensión en sus
           pestañas.
         </p>
+        <Button as='a'
+          className="mt-4 inline-flex rounded-lg border border-primary-200 bg-primary-50 px-4 py-2 text-sm font-semibold text-primary-800 transition-colors hover:bg-primary-100"
+          href="/infografias/Directorio_general.pdf"
+          download
+        >
+          Descargar directorio general de apoyo
+        </Button>
       </header>
       <ResultsTabs results={results} />
     </div>
