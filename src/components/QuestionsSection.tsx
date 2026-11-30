@@ -111,7 +111,7 @@ export function QuestionsSection({
                         : "bg-primary-100 text-primary-900 hover:bg-primary-200"
                     } ${
                       isSelected
-                        ? "scale-[1.02] ring-2 ring-primary-800 ring-offset-2"
+                        ? "scale-[1.02] bg-primary-800 text-white ring-2 ring-primary-800 ring-offset-2"
                         : "opacity-90 hover:opacity-100"
                     }`}
                   >

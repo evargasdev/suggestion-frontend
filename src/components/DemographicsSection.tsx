@@ -17,6 +17,7 @@ export interface DemographicsData {
 export type DemographicsField =
   | "ageRange"
   | "sexualOrientation"
+  | "vulnerableGroups"
   | "origin"
   | "foreignCountry"
   | "hasCareResponsibilities"
@@ -30,6 +31,12 @@ export function getMissingDemographicsField(
 ): DemographicsField | null {
   if (!demographics.ageRange) return "ageRange";
   if (!demographics.sexualOrientation) return "sexualOrientation";
+  if (
+    demographics.vulnerableGroups.includes("Ninguna de las anteriores") &&
+    demographics.vulnerableGroups.length > 1
+  ) {
+    return "vulnerableGroups";
+  }
   if (!demographics.origin) return "origin";
   if (
     demographics.origin === "Extranjera" &&
@@ -92,23 +99,11 @@ export function DemographicsSection({
 
   const toggleVulnerableGroup = (group: string) => {
     onChangeDemographics((current) => {
-      if (group === "ninguna de las anteriores") {
-        return {
-          ...current,
-          vulnerableGroups: current.vulnerableGroups.includes(group)
-            ? []
-            : [group],
-        };
-      }
-
-      const selected = current.vulnerableGroups.filter(
-        (value) => value !== "ninguna de las anteriores",
-      );
       return {
         ...current,
-        vulnerableGroups: selected.includes(group)
-          ? selected.filter((value) => value !== group)
-          : [...selected, group],
+        vulnerableGroups: current.vulnerableGroups.includes(group)
+          ? current.vulnerableGroups.filter((value) => value !== group)
+          : [...current.vulnerableGroups, group],
       };
     });
   };
@@ -216,7 +211,7 @@ export function DemographicsSection({
           {fieldError("sexualOrientation", "Selecciona una opción.")}
         </fieldset>
 
-        <fieldset>
+        <fieldset id="demographics-vulnerableGroups" tabIndex={-1}>
           <legend className="text-sm font-medium text-secondary-800">
             ¿Te identificas con alguno de estos grupos? (Puedes seleccionar más de una opción)
           </legend>
@@ -235,6 +230,10 @@ export function DemographicsSection({
               </label>
             ))}
           </div>
+          {fieldError(
+            "vulnerableGroups",
+            "No puedes seleccionar “Ninguna de las anteriores” junto con otro grupo.",
+          )}
         </fieldset>
 
         <label className="block text-sm font-medium text-secondary-800">
