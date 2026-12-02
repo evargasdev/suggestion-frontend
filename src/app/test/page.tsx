@@ -34,6 +34,7 @@ const initialDemographics: DemographicsData = {
   sexualOrientation: "",
   vulnerableGroups: [],
   origin: "",
+  placeOfResidence: "",
   foreignCountry: "",
   hasCareResponsibilities: null,
   careResponsibilitiesDetails: [],
@@ -234,6 +235,7 @@ export default function TestPage() {
         demographics.origin === "Extranjera"
           ? demographics.foreignCountry.trim()
           : demographics.origin,
+      placeOfResidence: demographics.placeOfResidence,
       hasCareResponsibilities: demographics.hasCareResponsibilities,
       careResponsibilitiesDetails: demographics.careResponsibilitiesDetails,
       activityType: demographics.activityType,

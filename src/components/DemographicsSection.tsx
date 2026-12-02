@@ -6,6 +6,7 @@ export interface DemographicsData {
   sexualOrientation: string;
   vulnerableGroups: string[];
   origin: string;
+  placeOfResidence: string;
   foreignCountry: string;
   hasCareResponsibilities: boolean | null;
   careResponsibilitiesDetails: string[];
@@ -19,6 +20,7 @@ export type DemographicsField =
   | "sexualOrientation"
   | "vulnerableGroups"
   | "origin"
+  | "placeOfResidence"
   | "foreignCountry"
   | "hasCareResponsibilities"
   | "careResponsibilitiesDetails"
@@ -44,6 +46,7 @@ export function getMissingDemographicsField(
   ) {
     return "foreignCountry";
   }
+  if (!demographics.placeOfResidence) return "placeOfResidence";
   if (demographics.hasCareResponsibilities === null) {
     return "hasCareResponsibilities";
   }
@@ -124,8 +127,6 @@ export function DemographicsSection({
     });
   };
 
-  // ... resto del JSX sin cambios
-
   return (
     <section className="space-y-5">
       <div>
@@ -182,24 +183,24 @@ export function DemographicsSection({
                 className="flex items-center gap-2 text-sm text-secondary-700"
               >
                 <Radio
-                    id={
-                      orientation === sexualOrientations[0]
-                        ? "demographics-sexualOrientation"
-                        : undefined
-                    }
-                    name="sexualOrientation"
-                    value={orientation}
-                    checked={demographics.sexualOrientation === orientation}
-                    aria-describedby={
-                      invalidField === "sexualOrientation"
-                        ? "demographics-sexualOrientation-error"
-                        : undefined
-                    }
-                    aria-invalid={invalidField === "sexualOrientation"}
-                    onChange={() =>
+                  id={
+                    orientation === sexualOrientations[0]
+                      ? "demographics-sexualOrientation"
+                      : undefined
+                  }
+                  name="sexualOrientation"
+                  value={orientation}
+                  checked={demographics.sexualOrientation === orientation}
+                  aria-describedby={
+                    invalidField === "sexualOrientation"
+                      ? "demographics-sexualOrientation-error"
+                      : undefined
+                  }
+                  aria-invalid={invalidField === "sexualOrientation"}
+                  onChange={() =>
                     onChangeDemographics((current) => ({
                       ...current,
-                        sexualOrientation: orientation,
+                      sexualOrientation: orientation,
                     }))
                   }
                   className="border-border-2"
@@ -213,7 +214,8 @@ export function DemographicsSection({
 
         <fieldset id="demographics-vulnerableGroups" tabIndex={-1}>
           <legend className="text-sm font-medium text-secondary-800">
-            ¿Te identificas con alguno de estos grupos? (Puedes seleccionar más de una opción)
+            ¿Te identificas con alguno de estos grupos? (Puedes seleccionar más
+            de una opción)
           </legend>
           <div className="mt-2 space-y-2">
             {vulnerableGroupOptions.map((group) => (
@@ -293,6 +295,35 @@ export function DemographicsSection({
           </label>
         )}
 
+        <label className="block text-sm font-medium text-secondary-800">
+          Lugar de residencia
+          <Select
+            id="demographics-placeOfResidence"
+            value={demographics.placeOfResidence}
+            aria-describedby={
+              invalidField === "placeOfResidence"
+                ? "demographics-placeOfResidence-error"
+                : undefined
+            }
+            aria-invalid={invalidField === "placeOfResidence"}
+            onChange={(event) =>
+              onChangeDemographics((current) => ({
+                ...current,
+                placeOfResidence: event.target.value,
+              }))
+            }
+            className="mt-1.5 block w-full"
+          >
+            <option value="">Selecciona una entidad federativa</option>
+            {mexicanStates.map((state) => (
+              <option key={state} value={state}>
+                {state}
+              </option>
+            ))}
+          </Select>
+          {fieldError("placeOfResidence", "Selecciona tu lugar de residencia.")}
+        </label>
+
         <fieldset>
           <legend className="text-sm font-medium text-secondary-800">
             ¿Tienes personas a tu cuidado?
@@ -305,9 +336,7 @@ export function DemographicsSection({
               >
                 <Radio
                   id={
-                    hasCare
-                      ? "demographics-hasCareResponsibilities"
-                      : undefined
+                    hasCare ? "demographics-hasCareResponsibilities" : undefined
                   }
                   name="hasCareResponsibilities"
                   checked={demographics.hasCareResponsibilities === hasCare}
@@ -340,8 +369,8 @@ export function DemographicsSection({
           {demographics.hasCareResponsibilities && (
             <div className="mt-3 space-y-2">
               <legend className="text-sm font-medium text-secondary-800">
-            (Puedes seleccionar más de una opción)
-          </legend>
+                (Puedes seleccionar más de una opción)
+              </legend>
               {careResponsibilityOptions.map((detail) => (
                 <label
                   key={detail}
@@ -379,7 +408,7 @@ export function DemographicsSection({
         </fieldset>
 
         <label className="block text-sm font-medium text-secondary-800">
-          Tipo de actividad
+          Tipo de actividad que desempeñas en tu trabajo
           <Select
             id="demographics-activityType"
             value={demographics.activityType}
@@ -413,7 +442,9 @@ export function DemographicsSection({
             id="demographics-sector"
             value={demographics.sector}
             aria-describedby={
-              invalidField === "sector" ? "demographics-sector-error" : undefined
+              invalidField === "sector"
+                ? "demographics-sector-error"
+                : undefined
             }
             aria-invalid={invalidField === "sector"}
             onChange={(event) =>

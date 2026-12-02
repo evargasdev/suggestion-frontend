@@ -38,6 +38,7 @@ export interface EvaluationDemographicsInput {
   sexualOrientation: string;
   vulnerableGroups: string[];
   origin: string;
+  placeOfResidence: string;
   hasCareResponsibilities: boolean;
   careResponsibilitiesDetails: string[];
   activityType: string;

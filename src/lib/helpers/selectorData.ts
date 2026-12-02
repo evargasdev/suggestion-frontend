@@ -36,12 +36,13 @@ export const careResponsibilityOptions = [
   "Personas con alguna discapacidad",
 ];
 
-export const activityTypes = ["Administrativo", "Operativo", "Mixto"];
+export const activityTypes = ["Administrativa", "Operativa", "Mixta"];
 export const sectors = [
   "Hotelería",
   "Restaurante",
   "Parque temático",
   "Operadora turística",
+  "Otra"
 ];
 export const positions = [
   "Dirección",
